@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { QrCode, Camera, X, AlertCircle } from 'lucide-react';
+import { QrCode, Camera, X, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 
 interface QRScanPromptModalProps {
   isOpen: boolean;
@@ -17,6 +17,7 @@ export default function QRScanPromptModal({
 }: QRScanPromptModalProps) {
   const router = useRouter();
   const [isScanningCamera, setIsScanningCamera] = useState(false);
+  const [isSuccessLoading, setIsSuccessLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -26,6 +27,14 @@ export default function QRScanPromptModal({
       stopCamera();
     };
   }, []);
+
+  // Ensure stream is bound to <video> as soon as element mounts in DOM
+  useEffect(() => {
+    if (isScanningCamera && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch((err) => console.error('Video play error:', err));
+    }
+  }, [isScanningCamera]);
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -43,14 +52,17 @@ export default function QRScanPromptModal({
         return;
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.play();
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+        });
+      } catch {
+        // Fallback for laptops / front camera devices
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
       }
+
+      streamRef.current = stream;
       setIsScanningCamera(true);
 
       // Start BarcodeDetector loop if supported by browser
@@ -88,8 +100,13 @@ export default function QRScanPromptModal({
       token = parts[parts.length - 1].split('?')[0].split('/')[0];
     }
     if (token) {
-      router.push(`/menu/${token}`);
-      onClose();
+      setIsSuccessLoading(true);
+      // 0.2s loading screen transition
+      setTimeout(() => {
+        router.push(`/menu/${token}`);
+        onClose();
+        setIsSuccessLoading(false);
+      }, 200);
     }
   };
 
@@ -98,6 +115,22 @@ export default function QRScanPromptModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm animate-fade-in">
       <div className="bg-[#161413] border border-[#2A2624] text-[#EAE6E1] w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-6 relative overflow-hidden">
+        {/* Success Loading Screen Overlay (0.2 sec) */}
+        {isSuccessLoading && (
+          <div className="absolute inset-0 bg-[#0B0A0A] z-30 flex flex-col items-center justify-center space-y-3 p-6 text-center animate-fade-in">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shadow-lg animate-bounce">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            <div>
+              <h4 className="text-lg font-black text-white">Table QR Verified!</h4>
+              <p className="text-xs text-[#A89F91] mt-1 flex items-center justify-center gap-1.5">
+                <Loader2 className="w-3.5 h-3.5 text-[#D8C3A5] animate-spin" />
+                <span>Connecting to your table...</span>
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Close Button */}
         <button
           onClick={() => {
@@ -139,7 +172,13 @@ export default function QRScanPromptModal({
         {isScanningCamera ? (
           <div className="space-y-3">
             <div className="relative aspect-square rounded-2xl overflow-hidden bg-black border-2 border-[#D8C3A5]">
-              <video ref={videoRef} className="w-full h-full object-cover" playsInline muted />
+              <video
+                ref={videoRef}
+                className="w-full h-full object-cover"
+                playsInline
+                muted
+                autoPlay
+              />
               <div className="absolute inset-0 border-2 border-dashed border-amber-400/70 rounded-2xl pointer-events-none animate-pulse" />
               <div className="absolute bottom-2 inset-x-0 text-center text-[10px] font-bold text-white bg-black/60 py-1">
                 Point camera at Table QR code...
