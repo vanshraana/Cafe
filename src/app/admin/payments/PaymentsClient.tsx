@@ -1,18 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Payment, Profile, PaymentStatus, PaymentMethod } from '@/types/database';
+import { Payment, Profile, Order } from '@/types/database';
 import AdminSidebar from '@/components/admin/AdminSidebar';
-import { CreditCard, Banknote, CheckCircle2, AlertCircle, RefreshCw, Loader2, ArrowUpRight, Search } from 'lucide-react';
+import ThermalReceiptModal from '@/components/admin/ThermalReceiptModal';
+import { CreditCard, Banknote, CheckCircle2, AlertCircle, RefreshCw, Loader2, Search, Printer } from 'lucide-react';
 
 interface PaymentWithRelations extends Payment {
-  order?: {
-    order_number: string;
-    table?: {
-      table_number: string;
-    };
-    customer_name?: string;
-  };
+  order?: Order;
 }
 
 interface PaymentsClientProps {
@@ -26,6 +21,7 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
   const [methodFilter, setMethodFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [printingOrder, setPrintingOrder] = useState<Order | null>(null);
 
   const currencySymbol = profile.cafe?.currency_symbol || '₹';
 
@@ -92,7 +88,7 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
               <span>Payments & Financial Ledger</span>
             </h1>
             <p className="text-xs text-[#6E5D53] mt-1">
-              Track café customer payments, counter cash collections & online gateway transactions
+              Track café customer payments, counter cash collections & print B&W thermal receipts
             </p>
           </div>
         </div>
@@ -170,7 +166,7 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
                 <th className="p-4">Amount</th>
                 <th className="p-4">Status</th>
                 <th className="p-4">Timestamp</th>
-                <th className="p-4 text-right">Staff Action</th>
+                <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E6DEC6]/50">
@@ -216,7 +212,7 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
                   <td className="p-4 text-[#6E5D53] text-[11px]">
                     {new Date(p.created_at).toLocaleString()}
                   </td>
-                  <td className="p-4 text-right">
+                  <td className="p-4 text-right space-x-2">
                     {p.status === 'PENDING' && (
                       <button
                         onClick={() => handleMarkAsPaid(p.id)}
@@ -233,6 +229,17 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
                         )}
                       </button>
                     )}
+
+                    {p.order && (
+                      <button
+                        onClick={() => setPrintingOrder(p.order!)}
+                        className="px-3 py-1.5 rounded-lg bg-[#4A2E19] hover:bg-[#382212] text-white font-extrabold text-[11px] transition-all cursor-pointer inline-flex items-center gap-1 shadow-2xs"
+                        title="Print Thermal B&W Bill"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-[#D4B896]" />
+                        <span>Print Bill</span>
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -240,6 +247,13 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
           </table>
         </div>
       </main>
+
+      {/* Thermal Receipt Print Modal */}
+      <ThermalReceiptModal
+        order={printingOrder}
+        isOpen={!!printingOrder}
+        onClose={() => setPrintingOrder(null)}
+      />
     </div>
   );
 }

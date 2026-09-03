@@ -28,10 +28,12 @@ export default async function AdminPaymentsPage() {
     .select(`
       *,
       order:orders(
-        order_number,
-        customer_name,
-        table:tables(
-          table_number
+        *,
+        cafe:cafes(*),
+        table:tables(*),
+        items:order_items(
+          *,
+          options:order_item_options(*)
         )
       )
     `)

@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Profile, Order } from '@/types/database';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import ThermalReceiptModal from '@/components/admin/ThermalReceiptModal';
 import {
   TrendingUp,
   ShoppingBag,
@@ -17,6 +18,7 @@ import {
   BarChart3,
   ExternalLink,
   ArrowRight,
+  Printer,
 } from 'lucide-react';
 
 interface AdminDashboardClientProps {
@@ -38,6 +40,7 @@ export default function AdminDashboardClient({
   readyCount,
   recentOrders,
 }: AdminDashboardClientProps) {
+  const [printingOrder, setPrintingOrder] = useState<Order | null>(null);
   const currencySymbol = profile.cafe?.currency_symbol || '₹';
 
   return (
@@ -215,13 +218,21 @@ export default function AdminDashboardClient({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3">
                     <span className="font-black text-[#2C221E]">
                       {currencySymbol}{Number(o.total_amount).toFixed(2)}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FAF8F5] border border-[#E6DEC6]">
                       {o.status}
                     </span>
+                    <button
+                      onClick={() => setPrintingOrder(o)}
+                      className="px-3 py-1.5 rounded-xl bg-[#4A2E19] hover:bg-[#382212] text-white font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                      title="Print Thermal B&W Bill"
+                    >
+                      <Printer className="w-3.5 h-3.5 text-[#D4B896]" />
+                      <span>Print Bill</span>
+                    </button>
                   </div>
                 </div>
               ))
@@ -229,6 +240,13 @@ export default function AdminDashboardClient({
           </div>
         </div>
       </main>
+
+      {/* Thermal Receipt Print Modal */}
+      <ThermalReceiptModal
+        order={printingOrder}
+        isOpen={!!printingOrder}
+        onClose={() => setPrintingOrder(null)}
+      />
     </div>
   );
 }

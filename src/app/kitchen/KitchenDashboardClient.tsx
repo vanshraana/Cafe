@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Order, OrderStatus, Profile } from '@/types/database';
 import KitchenOrderCard from '@/components/kitchen/KitchenOrderCard';
+import ThermalReceiptModal from '@/components/admin/ThermalReceiptModal';
 import LogoutButton from '@/components/LogoutButton';
 import { createClient } from '@/lib/supabase/client';
 import { Utensils, RefreshCw, Flame, CheckCircle2, Clock, ExternalLink, BellRing, Volume2, VolumeX } from 'lucide-react';
@@ -23,6 +24,7 @@ export default function KitchenDashboardClient({
   const [currentTime, setCurrentTime] = useState<string>('');
   const [realtimeNotification, setRealtimeNotification] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [printingOrder, setPrintingOrder] = useState<Order | null>(null);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const supabase = createClient();
@@ -401,6 +403,7 @@ export default function KitchenDashboardClient({
                     key={order.id}
                     order={order}
                     onStatusUpdate={handleStatusUpdate}
+                    onPrintReceipt={(o) => setPrintingOrder(o)}
                   />
                 ))
               )}
@@ -430,6 +433,7 @@ export default function KitchenDashboardClient({
                     key={order.id}
                     order={order}
                     onStatusUpdate={handleStatusUpdate}
+                    onPrintReceipt={(o) => setPrintingOrder(o)}
                   />
                 ))
               )}
@@ -459,6 +463,7 @@ export default function KitchenDashboardClient({
                     key={order.id}
                     order={order}
                     onStatusUpdate={handleStatusUpdate}
+                    onPrintReceipt={(o) => setPrintingOrder(o)}
                   />
                 ))
               )}
@@ -488,6 +493,7 @@ export default function KitchenDashboardClient({
                     key={order.id}
                     order={order}
                     onStatusUpdate={handleStatusUpdate}
+                    onPrintReceipt={(o) => setPrintingOrder(o)}
                   />
                 ))
               )}
@@ -495,6 +501,13 @@ export default function KitchenDashboardClient({
           )}
         </div>
       </main>
+
+      {/* Thermal Receipt Print Modal */}
+      <ThermalReceiptModal
+        order={printingOrder}
+        isOpen={!!printingOrder}
+        onClose={() => setPrintingOrder(null)}
+      />
     </div>
   );
 }

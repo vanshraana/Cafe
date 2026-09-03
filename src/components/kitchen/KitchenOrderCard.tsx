@@ -2,14 +2,15 @@
 
 import React, { useState } from 'react';
 import { Order, OrderStatus } from '@/types/database';
-import { Clock, AlertTriangle, ArrowRight, CheckCircle2, Flame, Utensils, Loader2 } from 'lucide-react';
+import { Clock, AlertTriangle, CheckCircle2, Flame, Utensils, Loader2, Printer } from 'lucide-react';
 
 interface KitchenOrderCardProps {
   order: Order;
   onStatusUpdate: (orderId: string, newStatus: OrderStatus) => Promise<void>;
+  onPrintReceipt?: (order: Order) => void;
 }
 
-export default function KitchenOrderCard({ order, onStatusUpdate }: KitchenOrderCardProps) {
+export default function KitchenOrderCard({ order, onStatusUpdate, onPrintReceipt }: KitchenOrderCardProps) {
   const [loading, setLoading] = useState(false);
 
   const tableNumber = order.table?.table_number || '??';
@@ -42,14 +43,14 @@ export default function KitchenOrderCard({ order, onStatusUpdate }: KitchenOrder
           <button
             disabled={loading}
             onClick={() => handleAction('PREPARING')}
-            className="w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            className="flex-1 py-2.5 px-3 bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <>
                 <Flame className="w-4 h-4" />
-                <span>Start Preparing</span>
+                <span>Start Prep</span>
               </>
             )}
           </button>
@@ -60,7 +61,7 @@ export default function KitchenOrderCard({ order, onStatusUpdate }: KitchenOrder
           <button
             disabled={loading}
             onClick={() => handleAction('READY')}
-            className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            className="flex-1 py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -78,7 +79,7 @@ export default function KitchenOrderCard({ order, onStatusUpdate }: KitchenOrder
           <button
             disabled={loading}
             onClick={() => handleAction('SERVED')}
-            className="w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            className="flex-1 py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -192,7 +193,7 @@ export default function KitchenOrderCard({ order, onStatusUpdate }: KitchenOrder
         </div>
       </div>
 
-      {/* Card Footer: Action Button */}
+      {/* Card Footer: Action Button & Print Receipt */}
       <div className="p-4 bg-[#FAF8F5] border-t border-[#E6DEC6]/80 space-y-2">
         <div className="flex items-center justify-between text-xs text-[#6E5D53] pb-1">
           <span>Customer: {order.customer_name || 'Walk-in Guest'}</span>
@@ -201,7 +202,18 @@ export default function KitchenOrderCard({ order, onStatusUpdate }: KitchenOrder
           </span>
         </div>
 
-        {renderActionButton()}
+        <div className="flex items-center gap-2">
+          {renderActionButton()}
+          {onPrintReceipt && (
+            <button
+              onClick={() => onPrintReceipt(order)}
+              className="p-2.5 rounded-xl bg-[#2C1A14] text-[#D4B896] hover:bg-[#1A120E] transition-all cursor-pointer flex-shrink-0"
+              title="Print Thermal B&W Bill"
+            >
+              <Printer className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

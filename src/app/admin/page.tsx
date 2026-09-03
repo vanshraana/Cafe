@@ -25,13 +25,17 @@ export default async function AdminDashboardPage() {
 
   const cafeId = profile.cafe_id;
 
-  // Fetch orders for today
+  // Fetch orders for today with full nested relations for thermal billing & recent orders
   const { data: orders } = await supabase
     .from('orders')
     .select(`
       *,
-      table:tables(table_number),
-      items:order_items(id)
+      cafe:cafes(*),
+      table:tables(*),
+      items:order_items(
+        *,
+        options:order_item_options(*)
+      )
     `)
     .eq('cafe_id', cafeId)
     .order('created_at', { ascending: false });
@@ -41,7 +45,7 @@ export default async function AdminDashboardPage() {
   // Calculate today's metrics
   const todaySales = safeOrders
     .filter((o) => o.status !== 'CANCELLED')
-    .reduce((sum, o) => sum + Number(o.total_amount), 0);
+    .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
 
   const todayOrdersCount = safeOrders.length;
   const pendingCount = safeOrders.filter((o) => o.status === 'PENDING' || o.status === 'CONFIRMED').length;
@@ -56,7 +60,7 @@ export default async function AdminDashboardPage() {
       pendingCount={pendingCount}
       preparingCount={preparingCount}
       readyCount={readyCount}
-      recentOrders={safeOrders.slice(0, 5)}
+      recentOrders={safeOrders.slice(0, 10)}
     />
   );
 }
