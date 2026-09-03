@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { QrCode, Camera, X, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { QrCode, Camera, X, AlertCircle, CheckCircle2, Loader2, Image as ImageIcon } from 'lucide-react';
 
 interface QRScanPromptModalProps {
   isOpen: boolean;
@@ -19,8 +19,30 @@ export default function QRScanPromptModal({
   const [isScanningCamera, setIsScanningCamera] = useState(false);
   const [isSuccessLoading, setIsSuccessLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isJsQrLoaded, setIsJsQrLoaded] = useState(false);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Load jsQR library dynamically for universal cross-browser QR decoding (iOS, Mac, Chrome, Vercel)
+  useEffect(() => {
+    if ((window as any).jsQR) {
+      setIsJsQrLoaded(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+    script.async = true;
+    script.onload = () => {
+      setIsJsQrLoaded(true);
+    };
+    script.onerror = () => {
+      console.warn('Failed to load jsQR CDN');
+    };
+    document.head.appendChild(script);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -28,15 +50,24 @@ export default function QRScanPromptModal({
     };
   }, []);
 
-  // Ensure stream is bound to <video> as soon as element mounts in DOM
+  // Ensure video element plays stream when mounted
   useEffect(() => {
     if (isScanningCamera && videoRef.current && streamRef.current) {
       videoRef.current.srcObject = streamRef.current;
-      videoRef.current.play().catch((err) => console.error('Video play error:', err));
+      videoRef.current
+        .play()
+        .then(() => {
+          startQrDetectionLoop();
+        })
+        .catch((err) => console.error('Video play error:', err));
     }
   }, [isScanningCamera]);
 
   const stopCamera = () => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -58,43 +89,104 @@ export default function QRScanPromptModal({
           video: { facingMode: { ideal: 'environment' } },
         });
       } catch {
-        // Fallback for laptops / front camera devices
         stream = await navigator.mediaDevices.getUserMedia({ video: true });
       }
 
       streamRef.current = stream;
       setIsScanningCamera(true);
-
-      // Start BarcodeDetector loop if supported by browser
-      if ('BarcodeDetector' in window) {
-        const detector = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
-        const detectFrame = async () => {
-          if (!videoRef.current || !streamRef.current) return;
-          try {
-            const barcodes = await detector.detect(videoRef.current);
-            if (barcodes.length > 0) {
-              const rawValue = barcodes[0].rawValue;
-              handleDetectedUrlOrToken(rawValue);
-              return;
-            }
-          } catch (e) {
-            console.error(e);
-          }
-          requestAnimationFrame(detectFrame);
-        };
-        requestAnimationFrame(detectFrame);
-      }
     } catch (err: any) {
       console.error(err);
-      setErrorMsg('Camera permission denied. Please allow camera access to scan your table QR code.');
+      setErrorMsg('Camera permission denied or camera unavailable. Please allow camera access.');
       stopCamera();
     }
+  };
+
+  // Continuous Canvas QR detection loop
+  const startQrDetectionLoop = () => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const scanFrame = () => {
+      const video = videoRef.current;
+      if (!video || video.readyState !== video.HAVE_ENOUGH_DATA) {
+        animationFrameRef.current = requestAnimationFrame(scanFrame);
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+        // 1. Try jsQR Decoder
+        const jsQR = (window as any).jsQR;
+        if (jsQR) {
+          const code = jsQR(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: 'attemptBoth',
+          });
+          if (code && code.data) {
+            handleDetectedUrlOrToken(code.data);
+            return;
+          }
+        }
+
+        // 2. Try native BarcodeDetector if available
+        if ('BarcodeDetector' in window) {
+          const detector = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
+          detector
+            .detect(video)
+            .then((barcodes: any[]) => {
+              if (barcodes.length > 0) {
+                handleDetectedUrlOrToken(barcodes[0].rawValue);
+              }
+            })
+            .catch(() => {});
+        }
+      }
+
+      animationFrameRef.current = requestAnimationFrame(scanFrame);
+    };
+
+    animationFrameRef.current = requestAnimationFrame(scanFrame);
+  };
+
+  // Decode uploaded image or camera snapshot
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0);
+          const imageData = ctx.getImageData(0, 0, img.width, img.height);
+          const jsQR = (window as any).jsQR;
+          if (jsQR) {
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+            if (code && code.data) {
+              handleDetectedUrlOrToken(code.data);
+              return;
+            }
+          }
+          setErrorMsg('No valid QR code found in uploaded image. Please try again.');
+        }
+      };
+      img.src = event.target?.result as string;
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleDetectedUrlOrToken = (raw: string) => {
     stopCamera();
     let token = raw.trim();
-    // If QR contains full URL e.g. http://10.198.78.70:3000/menu/31826
     if (token.includes('/menu/')) {
       const parts = token.split('/menu/');
       token = parts[parts.length - 1].split('?')[0].split('/')[0];
@@ -168,6 +260,16 @@ export default function QRScanPromptModal({
           </div>
         )}
 
+        {/* Hidden File Input for Image Upload / Photo Snap Fallback */}
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileUpload}
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+        />
+
         {/* Camera Live Scanner Preview */}
         {isScanningCamera ? (
           <div className="space-y-3">
@@ -185,21 +287,41 @@ export default function QRScanPromptModal({
               </div>
             </div>
 
-            <button
-              onClick={stopCamera}
-              className="w-full py-2.5 rounded-xl bg-[#2A2624] text-xs font-bold text-white hover:bg-[#383330] transition-colors"
-            >
-              Cancel Camera Scan
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={stopCamera}
+                className="flex-1 py-2.5 rounded-xl bg-[#2A2624] text-xs font-bold text-white hover:bg-[#383330] transition-colors cursor-pointer"
+              >
+                Cancel Scan
+              </button>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="py-2.5 px-3 rounded-xl bg-[#2A2624] text-xs font-bold text-[#D8C3A5] hover:bg-[#383330] transition-colors flex items-center gap-1 cursor-pointer"
+                title="Upload or Snap Photo"
+              >
+                <ImageIcon className="w-4 h-4" />
+                <span>Snap Photo</span>
+              </button>
+            </div>
           </div>
         ) : (
-          <button
-            onClick={startCamera}
-            className="w-full py-4 px-4 bg-[#D8C3A5] hover:bg-[#c9b292] text-[#0B0A0A] font-black text-xs uppercase tracking-wider rounded-2xl shadow-md flex items-center justify-center gap-2.5 transition-all cursor-pointer"
-          >
-            <Camera className="w-5 h-5" />
-            <span>Open Camera to Scan Table QR</span>
-          </button>
+          <div className="space-y-3">
+            <button
+              onClick={startCamera}
+              className="w-full py-4 px-4 bg-[#D8C3A5] hover:bg-[#c9b292] text-[#0B0A0A] font-black text-xs uppercase tracking-wider rounded-2xl shadow-md flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+            >
+              <Camera className="w-5 h-5" />
+              <span>Open Camera to Scan Table QR</span>
+            </button>
+
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full py-3 px-4 bg-[#1F1D1C] hover:bg-[#2A2624] border border-[#2A2624] text-[#A89F91] hover:text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <ImageIcon className="w-4 h-4 text-[#D8C3A5]" />
+              <span>Upload QR Image / Take Photo</span>
+            </button>
+          </div>
         )}
       </div>
     </div>
