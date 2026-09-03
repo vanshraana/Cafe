@@ -1,69 +1,120 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { Coffee, Utensils, ShieldCheck, QrCode, ArrowRight } from 'lucide-react';
 
-export default function Home() {
+export default function RootHomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex flex-col justify-between">
+      {/* Header */}
+      <header className="px-6 py-5 max-w-7xl mx-auto w-full flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-[#4A2E19] text-[#FDFBF7] flex items-center justify-center font-bold shadow-sm">
+            <Coffee className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-lg font-extrabold tracking-tight text-[#2C221E]">
+              Brew & Bean
+            </h1>
+            <p className="text-xs text-[#6E5D53]">QR Café Ordering System</p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <Link
+          href="/login"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-[#4A2E19] bg-white border border-[#E6DEC6] hover:bg-[#FAF8F5] transition-all shadow-sm"
+        >
+          <span>Staff Login</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      </header>
+
+      {/* Hero Section */}
+      <main className="max-w-4xl mx-auto px-6 py-12 text-center space-y-8">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E6DEC6]/40 border border-[#E6DEC6] text-xs font-semibold text-[#4A2E19]">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          Live Supabase Backend Ready
+        </div>
+
+        <h2 className="text-4xl md:text-5xl font-black text-[#2C221E] tracking-tight leading-tight">
+          Modern QR Café Experience
+        </h2>
+        <p className="text-base md:text-lg text-[#6E5D53] max-w-2xl mx-auto">
+          Scan table QR codes, browse gourmet digital menus, place instant orders, and track preparation live from your browser.
+        </p>
+
+        {/* Portal Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 text-left">
+          {/* Customer Menu */}
+          <Link
+            href="/menu/tbl_token_01"
+            className="group p-6 bg-white border border-[#E6DEC6] hover:border-[#4A2E19] rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <div>
+              <div className="w-12 h-12 rounded-xl bg-[#FAF8F5] border border-[#E6DEC6] flex items-center justify-center text-[#4A2E19] mb-4 group-hover:bg-[#4A2E19] group-hover:text-white transition-colors">
+                <QrCode className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-extrabold text-[#2C221E] mb-1">
+                Table 01 Scan Demo
+              </h3>
+              <p className="text-xs text-[#6E5D53]">
+                Simulate customer scanning Table 01 QR code to view interactive menu & place orders.
+              </p>
+            </div>
+            <div className="mt-6 flex items-center gap-1.5 text-xs font-bold text-[#4A2E19] group-hover:translate-x-1 transition-transform">
+              <span>Try Customer Flow</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          {/* Kitchen Display System */}
+          <Link
+            href="/kitchen"
+            className="group p-6 bg-white border border-[#E6DEC6] hover:border-[#4A2E19] rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
           >
-            Documentation
-          </a>
+            <div>
+              <div className="w-12 h-12 rounded-xl bg-[#FAF8F5] border border-[#E6DEC6] flex items-center justify-center text-[#4A2E19] mb-4 group-hover:bg-[#4A2E19] group-hover:text-white transition-colors">
+                <Utensils className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-extrabold text-[#2C221E] mb-1">
+                Kitchen Display (KDS)
+              </h3>
+              <p className="text-xs text-[#6E5D53]">
+                Realtime order board for chefs to prepare, manage and update live order preparation status.
+              </p>
+            </div>
+            <div className="mt-6 flex items-center gap-1.5 text-xs font-bold text-[#4A2E19] group-hover:translate-x-1 transition-transform">
+              <span>Open Kitchen Board</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          {/* Admin Management */}
+          <Link
+            href="/admin"
+            className="group p-6 bg-white border border-[#E6DEC6] hover:border-[#4A2E19] rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+          >
+            <div>
+              <div className="w-12 h-12 rounded-xl bg-[#FAF8F5] border border-[#E6DEC6] flex items-center justify-center text-[#4A2E19] mb-4 group-hover:bg-[#4A2E19] group-hover:text-white transition-colors">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-extrabold text-[#2C221E] mb-1">
+                Admin Portal
+              </h3>
+              <p className="text-xs text-[#6E5D53]">
+                Full management dashboard for menu items, categories, QR tables, sales reports & staff roles.
+              </p>
+            </div>
+            <div className="mt-6 flex items-center gap-1.5 text-xs font-bold text-[#4A2E19] group-hover:translate-x-1 transition-transform">
+              <span>Open Admin Portal</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="px-6 py-6 border-t border-[#E6DEC6] text-center text-xs text-[#6E5D53]">
+        QR Code Café Ordering System • Production Architecture powered by Next.js & Supabase
+      </footer>
     </div>
   );
 }
