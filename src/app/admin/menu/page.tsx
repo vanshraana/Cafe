@@ -23,25 +23,25 @@ export default async function AdminMenuPage() {
     redirect('/kitchen');
   }
 
-  // Fetch categories
-  const { data: categories } = await supabase
-    .from('categories')
-    .select('*')
-    .eq('cafe_id', profile.cafe_id)
-    .order('display_order', { ascending: true });
-
-  // Fetch menu items with options
-  const { data: menuItems } = await supabase
-    .from('menu_items')
-    .select(`
-      *,
-      options:menu_item_options(
+  // Fetch categories & menu items concurrently using Promise.all for maximum speed
+  const [{ data: categories }, { data: menuItems }] = await Promise.all([
+    supabase
+      .from('categories')
+      .select('*')
+      .eq('cafe_id', profile.cafe_id)
+      .order('display_order', { ascending: true }),
+    supabase
+      .from('menu_items')
+      .select(`
         *,
-        values:menu_item_option_values(*)
-      )
-    `)
-    .eq('cafe_id', profile.cafe_id)
-    .order('display_order', { ascending: true });
+        options:menu_item_options(
+          *,
+          values:menu_item_option_values(*)
+        )
+      `)
+      .eq('cafe_id', profile.cafe_id)
+      .order('display_order', { ascending: true }),
+  ]);
 
   return (
     <MenuManagementClient
