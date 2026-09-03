@@ -9,9 +9,14 @@ import { useCart } from '@/context/CartContext';
 interface MenuItemCardProps {
   item: MenuItem;
   onOpenCustomizer: (item: MenuItem) => void;
+  onAddToCartAttempt?: (item: MenuItem) => void;
 }
 
-export default function MenuItemCard({ item, onOpenCustomizer }: MenuItemCardProps) {
+export default function MenuItemCard({
+  item,
+  onOpenCustomizer,
+  onAddToCartAttempt,
+}: MenuItemCardProps) {
   const { cart, addToCart, updateQuantity, getItemQuantityInCart, currencySymbol } = useCart();
   const quantityInCart = getItemQuantityInCart(item.id);
   const hasOptions = item.options && item.options.length > 0;
@@ -21,6 +26,11 @@ export default function MenuItemCard({ item, onOpenCustomizer }: MenuItemCardPro
   const simpleCartItem = cart.find((ci) => ci.cart_item_id === simpleCartItemId || ci.menu_item.id === item.id);
 
   const handleAddClick = () => {
+    if (onAddToCartAttempt) {
+      onAddToCartAttempt(item);
+      return;
+    }
+
     if (hasOptions) {
       onOpenCustomizer(item);
     } else {
@@ -93,7 +103,7 @@ export default function MenuItemCard({ item, onOpenCustomizer }: MenuItemCardPro
         </div>
 
         <div>
-          {!hasOptions && quantityInCart > 0 ? (
+          {!onAddToCartAttempt && !hasOptions && quantityInCart > 0 ? (
             /* Inline Quantity Controller for Simple Items */
             <div className="flex items-center gap-2 bg-[#0F0E0D] border border-[#D8C3A5]/60 rounded-xl p-1 shadow-sm">
               <button
