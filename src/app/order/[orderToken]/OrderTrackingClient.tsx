@@ -347,42 +347,6 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
           )}
         </div>
 
-        {/* Celebratory Google Review CTA Card when Order is SERVED */}
-        {order.status === 'SERVED' && (
-          <div className="bg-gradient-to-br from-[#2C1A14] to-[#1A120E] text-white p-6 rounded-3xl border border-[#D4B896]/40 shadow-xl space-y-4 text-center animate-fade-in relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-3 opacity-10">
-              <Sparkles className="w-24 h-24 text-[#D4B896]" />
-            </div>
-
-            {/* Golden 5-Star Visual */}
-            <div className="flex justify-center items-center gap-1.5">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-6 h-6 fill-amber-400 text-amber-400 animate-pulse" />
-              ))}
-            </div>
-
-            <div className="space-y-1.5 relative z-10">
-              <h3 className="text-lg font-black text-white">How was your meal at Oreos?</h3>
-              <p className="text-xs text-[#D4B896] max-w-sm mx-auto leading-relaxed">
-                Your feedback means the world to us! Tap below to write & post your review using our StampLoyal AI Review Assistant.
-              </p>
-            </div>
-
-            <div className="pt-2 relative z-10">
-              <a
-                href={reviewTargetUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#D4B896] hover:bg-[#c4a682] text-[#1A120E] font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg hover:shadow-xl transition-all cursor-pointer group"
-              >
-                <Star className="w-4 h-4 fill-[#1A120E] text-[#1A120E]" />
-                <span>Post Google Review (StampLoyal AI)</span>
-                <ExternalLink className="w-3.5 h-3.5 text-[#1A120E] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </a>
-            </div>
-          </div>
-        )}
-
         {/* Live Status Timeline */}
         {!isCancelled && (
           <div className="bg-white p-6 rounded-3xl border border-[#E6DEC6]/80 shadow-2xs space-y-6">
@@ -432,6 +396,42 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
                   </div>
                 );
               })}
+            </div>
+          </div>
+        )}
+
+        {/* Celebratory Google Review CTA Card (Positioned Under Live Order Progress) */}
+        {order.status === 'SERVED' && (
+          <div className="bg-gradient-to-br from-[#2C1A14] to-[#1A120E] text-white p-6 rounded-3xl border border-[#D4B896]/40 shadow-xl space-y-4 text-center animate-fade-in relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-3 opacity-10">
+              <Sparkles className="w-24 h-24 text-[#D4B896]" />
+            </div>
+
+            {/* Golden 5-Star Visual */}
+            <div className="flex justify-center items-center gap-1.5">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className="w-6 h-6 fill-amber-400 text-amber-400 animate-pulse" />
+              ))}
+            </div>
+
+            <div className="space-y-1.5 relative z-10">
+              <h3 className="text-lg font-black text-white">How was your meal at Oreos?</h3>
+              <p className="text-xs text-[#D4B896] max-w-sm mx-auto leading-relaxed">
+                Your feedback means the world to us! Tap below to write & post your review using our StampLoyal AI Review Assistant.
+              </p>
+            </div>
+
+            <div className="pt-2 relative z-10">
+              <a
+                href={reviewTargetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#D4B896] hover:bg-[#c4a682] text-[#1A120E] font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg hover:shadow-xl transition-all cursor-pointer group"
+              >
+                <Star className="w-4 h-4 fill-[#1A120E] text-[#1A120E]" />
+                <span>Post Google Review (StampLoyal AI)</span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#1A120E] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              </a>
             </div>
           </div>
         )}
