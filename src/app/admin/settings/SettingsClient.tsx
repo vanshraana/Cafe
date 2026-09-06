@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Cafe, Profile } from '@/types/database';
 import AdminSidebar from '@/components/admin/AdminSidebar';
-import { Settings, Building, MapPin, Phone, Percent, DollarSign, Save, Loader2, CheckCircle2 } from 'lucide-react';
+import { Settings, Building, MapPin, Phone, Percent, DollarSign, Save, Loader2, CheckCircle2, Star, Link as LinkIcon, Sparkles } from 'lucide-react';
 
 interface SettingsClientProps {
   cafe: Cafe;
@@ -18,6 +18,7 @@ export default function SettingsClient({ cafe: initialCafe, profile }: SettingsC
   const [taxRate, setTaxRate] = useState(cafe.tax_rate);
   const [currencySymbol, setCurrencySymbol] = useState(cafe.currency_symbol);
   const [isOrderingEnabled, setIsOrderingEnabled] = useState(cafe.is_ordering_enabled);
+  const [googleReviewUrl, setGoogleReviewUrl] = useState(cafe.google_review_url || '');
 
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
@@ -40,6 +41,7 @@ export default function SettingsClient({ cafe: initialCafe, profile }: SettingsC
           tax_rate: Number(taxRate),
           currency_symbol: currencySymbol,
           is_ordering_enabled: isOrderingEnabled,
+          google_review_url: googleReviewUrl,
         }),
       });
 
@@ -75,7 +77,7 @@ export default function SettingsClient({ cafe: initialCafe, profile }: SettingsC
               <span>Café Profile & System Settings</span>
             </h1>
             <p className="text-xs text-[#6E5D53] mt-1">
-              Configure café branding, GST tax rate, currency symbol, and live ordering status
+              Configure café branding, GST tax rate, Google Review link, and live ordering status
             </p>
           </div>
         </div>
@@ -127,7 +129,7 @@ export default function SettingsClient({ cafe: initialCafe, profile }: SettingsC
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="e.g. 42 Connaught Place, New Delhi"
+                  placeholder="e.g. 131, Model Town, Sonipat, Haryana"
                   className="w-full pl-9 pr-4 py-2.5 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold"
                 />
               </div>
@@ -143,10 +145,42 @@ export default function SettingsClient({ cafe: initialCafe, profile }: SettingsC
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="e.g. +91 98765 43210"
+                  placeholder="e.g. +91 9817895700"
                   className="w-full pl-9 pr-4 py-2.5 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold"
                 />
               </div>
+            </div>
+          </div>
+
+          {/* Google Review & StampLoyal AI Integration */}
+          <div className="space-y-4 pt-4 border-t border-[#E6DEC6]/60">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#6E5D53] border-b border-[#E6DEC6]/60 pb-2 flex items-center justify-between">
+              <span className="flex items-center gap-1.5">
+                <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
+                <span>Google Review & StampLoyal AI Link</span>
+              </span>
+              <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-amber-600" /> AI Review Enabled
+              </span>
+            </h2>
+
+            <div>
+              <label className="block font-bold text-[#4A2E19] mb-1">
+                Google Review / StampLoyal Target Link
+              </label>
+              <div className="relative">
+                <LinkIcon className="w-4 h-4 text-[#9E8C82] absolute left-3 top-3" />
+                <input
+                  type="url"
+                  value={googleReviewUrl}
+                  onChange={(e) => setGoogleReviewUrl(e.target.value)}
+                  placeholder="e.g. https://stamployal.com/review/oreos-cafe or https://g.page/r/.../review"
+                  className="w-full pl-9 pr-4 py-2.5 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold"
+                />
+              </div>
+              <p className="text-[11px] text-[#6E5D53] mt-1.5 leading-relaxed">
+                When an order reaches <strong className="text-[#2C1A14]">SERVED</strong> status, a prominent review prompt card will appear on the customer's tracking screen linking to this URL (e.g. your StampLoyal AI review generator or Google Business page).
+              </p>
             </div>
           </div>
 

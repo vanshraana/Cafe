@@ -16,6 +16,7 @@ export interface Cafe {
   tax_name: string;
   is_ordering_enabled: boolean;
   default_prep_time_minutes: number;
+  google_review_url?: string | null;
   created_at: string;
   updated_at: string;
 }

@@ -9,6 +9,7 @@ const SettingsUpdateSchema = z.object({
   tax_rate: z.number().min(0),
   currency_symbol: z.string().default('₹'),
   is_ordering_enabled: z.boolean().default(true),
+  google_review_url: z.string().optional(),
 });
 
 export async function POST(request: Request) {
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
         tax_rate: payload.tax_rate,
         currency_symbol: payload.currency_symbol,
         is_ordering_enabled: payload.is_ordering_enabled,
+        google_review_url: payload.google_review_url || null,
       })
       .eq('id', profile.cafe_id)
       .select()
