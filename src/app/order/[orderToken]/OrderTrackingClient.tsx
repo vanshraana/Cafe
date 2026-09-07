@@ -29,7 +29,7 @@ const STATUS_STEPS: { status: OrderStatus; label: string; description: string }[
   {
     status: 'PENDING',
     label: 'Order Placed',
-    description: 'Received by Oreos kitchen',
+    description: 'Received by kitchen',
   },
   {
     status: 'CONFIRMED',
@@ -49,7 +49,7 @@ const STATUS_STEPS: { status: OrderStatus; label: string; description: string }[
   {
     status: 'SERVED',
     label: 'Served',
-    description: 'Enjoy your meal at Oreos!',
+    description: 'Enjoy your meal!',
   },
 ];
 
@@ -214,6 +214,7 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
   const table = order.table;
   const currencySymbol = cafe?.currency_symbol || '₹';
   const reviewTargetUrl = cafe?.google_review_url || 'https://stamployal.com/review';
+  const cafeFirstName = cafe?.name ? cafe.name.split(' ')[0] : 'Oreos';
 
   const getStatusIndex = (status: OrderStatus) => {
     switch (status) {
@@ -334,7 +335,7 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
                 : order.status === 'READY'
                 ? 'Your food is ready and being brought to your table.'
                 : order.status === 'PREPARING'
-                ? 'Oreos kitchen is preparing fresh ingredients for Table ' + table?.table_number
+                ? `${cafeFirstName} kitchen is preparing fresh ingredients for Table ${table?.table_number}`
                 : `Order received for Table ${table?.table_number} • Est. 12-15 mins`}
             </p>
           </div>
@@ -357,21 +358,21 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
             <div className="space-y-6 relative before:absolute before:left-3.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E6DEC6]/60">
               {STATUS_STEPS.map((step, idx) => {
                 const isCompleted = currentIndex >= idx;
-                const isCurrent = currentIndex === idx;
+                const isUpcoming = !isCancelled && order.status !== 'SERVED' && idx === currentIndex + 1;
 
                 return (
                   <div key={step.status} className="flex items-start gap-4 relative z-10">
                     <div
                       className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                        isCurrent
+                        isCompleted
+                          ? 'bg-emerald-600 text-white shadow-xs'
+                          : isUpcoming
                           ? 'bg-[#2C1A14] text-[#D4B896] ring-4 ring-[#2C1A14]/20 shadow-sm animate-pulse'
-                          : isCompleted
-                          ? 'bg-emerald-600 text-white'
                           : 'bg-white border-2 border-[#E6DEC6] text-[#9E8C82]'
                       }`}
                     >
                       {isCompleted ? (
-                        <CheckCircle2 className="w-4 h-4" />
+                        <CheckCircle2 className="w-4 h-4 text-white" />
                       ) : (
                         <span>{idx + 1}</span>
                       )}
@@ -380,7 +381,7 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
                     <div className="flex-1 pt-0.5">
                       <p
                         className={`text-xs font-bold ${
-                          isCurrent
+                          isUpcoming
                             ? 'text-[#2C1A14] text-sm font-extrabold'
                             : isCompleted
                             ? 'text-[#2C1A14]'
@@ -415,7 +416,7 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
             </div>
 
             <div className="space-y-1.5 relative z-10">
-              <h3 className="text-lg font-black text-white">How was your meal at Oreos?</h3>
+              <h3 className="text-lg font-black text-white">How was your meal at {cafeFirstName}?</h3>
               <p className="text-xs text-[#D4B896] max-w-sm mx-auto leading-relaxed">
                 Your feedback means the world to us! Tap below to write & post your review using our StampLoyal AI Review Assistant.
               </p>
