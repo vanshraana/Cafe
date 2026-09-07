@@ -5,36 +5,63 @@ import { Order } from '@/types/database';
 import { Printer, X } from 'lucide-react';
 
 interface ThermalReceiptModalProps {
-  order: Order | null;
+  order?: Order | null;
+  orders?: Order[] | null;
   isOpen: boolean;
   onClose: () => void;
 }
 
 export default function ThermalReceiptModal({
   order,
+  orders,
   isOpen,
   onClose,
 }: ThermalReceiptModalProps) {
   const receiptRef = useRef<HTMLDivElement>(null);
 
-  if (!isOpen || !order) return null;
+  if (!isOpen) return null;
 
-  const cafeName = order.cafe?.name || 'Oreos Café & Bistro';
-  const cafeAddress = order.cafe?.address || '131, Model Town, Sonipat';
-  const cafePhone = order.cafe?.phone || '+91 9817895700';
-  const currencySymbol = order.cafe?.currency_symbol || '₹';
-  const tableNumber = order.table?.table_number || '??';
+  const targetOrders = orders && orders.length > 0 ? orders : order ? [order] : [];
+  if (targetOrders.length === 0) return null;
+
+  const isCombined = targetOrders.length > 1;
+  const primaryOrder = targetOrders[0];
+
+  const cafeName = primaryOrder.cafe?.name || 'Oreos Café & Bistro';
+  const cafeAddress = primaryOrder.cafe?.address || '131, Model Town, Sonipat';
+  const cafePhone = primaryOrder.cafe?.phone || '+91 9817895700';
+  const currencySymbol = primaryOrder.cafe?.currency_symbol || '₹';
+  const tableNumber =
+    targetOrders.find((o) => o.table?.table_number)?.table?.table_number || '??';
 
   const paymentMethod =
-    order.payments && order.payments.length > 0
-      ? order.payments[0].payment_method
+    primaryOrder.payments && primaryOrder.payments.length > 0
+      ? primaryOrder.payments[0].payment_method
       : 'CASH';
+
+  const customerName = Array.from(
+    new Set(targetOrders.map((o) => o.customer_name).filter(Boolean))
+  ).join(', ');
+
+  const customerPhone = Array.from(
+    new Set(targetOrders.map((o) => o.customer_phone).filter(Boolean))
+  ).join(', ');
+
+  const orderNumbersLabel = targetOrders
+    .map((o) => `#${o.order_number}`)
+    .join(', ');
 
   const handlePrint = () => {
     window.print();
   };
 
-  const formattedDate = new Date(order.created_at).toLocaleString('en-IN', {
+  // Find latest order date
+  const latestOrderDate = targetOrders.reduce((latest, o) => {
+    const d = new Date(o.created_at);
+    return d > latest ? d : latest;
+  }, new Date(primaryOrder.created_at));
+
+  const formattedDate = latestOrderDate.toLocaleString('en-IN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -43,9 +70,18 @@ export default function ThermalReceiptModal({
     hour12: true,
   });
 
-  const subtotalNum = Number(order.subtotal || 0);
-  const taxNum = Number(order.tax_amount || 0);
-  const totalNum = Number(order.total_amount || 0);
+  const subtotalNum = targetOrders.reduce(
+    (sum, o) => sum + Number(o.subtotal || 0),
+    0
+  );
+  const taxNum = targetOrders.reduce(
+    (sum, o) => sum + Number(o.tax_amount || 0),
+    0
+  );
+  const totalNum = targetOrders.reduce(
+    (sum, o) => sum + Number(o.total_amount || 0),
+    0
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto print:p-0 print:bg-white print:static print:inset-auto">
@@ -55,7 +91,9 @@ export default function ThermalReceiptModal({
         <div className="bg-[#1A120E] text-white p-4 flex items-center justify-between print:hidden">
           <div className="flex items-center gap-2">
             <Printer className="w-5 h-5 text-[#D4B896]" />
-            <h3 className="text-sm font-black tracking-wide">Print Thermal Receipt</h3>
+            <h3 className="text-sm font-black tracking-wide">
+              {isCombined ? 'Print Combined Thermal Receipt' : 'Print Thermal Receipt'}
+            </h3>
           </div>
           <button
             onClick={onClose}
@@ -95,9 +133,19 @@ export default function ThermalReceiptModal({
             {/* Receipt Metadata */}
             <div className="space-y-1 text-[11px]">
               <div className="flex justify-between">
-                <span className="font-bold">TAX INVOICE / BILL</span>
-                <span className="font-black">#{order.order_number}</span>
+                <span className="font-bold">
+                  {isCombined ? 'COMBINED TAX INVOICE' : 'TAX INVOICE / BILL'}
+                </span>
+                <span className="font-black">
+                  {isCombined ? `${targetOrders.length} Orders` : `#${primaryOrder.order_number}`}
+                </span>
               </div>
+              {isCombined && (
+                <div className="flex justify-between items-start gap-1">
+                  <span>Orders:</span>
+                  <span className="font-black text-right break-all">{orderNumbersLabel}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span>Date:</span>
                 <span>{formattedDate}</span>
@@ -106,16 +154,16 @@ export default function ThermalReceiptModal({
                 <span>Table:</span>
                 <span className="font-black text-sm">Table {tableNumber}</span>
               </div>
-              {order.customer_name && (
+              {customerName && (
                 <div className="flex justify-between">
                   <span>Customer:</span>
-                  <span>{order.customer_name}</span>
+                  <span>{customerName}</span>
                 </div>
               )}
-              {order.customer_phone && (
+              {customerPhone && (
                 <div className="flex justify-between">
                   <span>Phone:</span>
-                  <span>{order.customer_phone}</span>
+                  <span>{customerPhone}</span>
                 </div>
               )}
               <div className="flex justify-between">
@@ -136,43 +184,54 @@ export default function ThermalReceiptModal({
 
             {/* Items List */}
             <div className="divide-y divide-dashed divide-gray-400 py-1">
-              {order.items?.map((item) => {
-                const qty = item.quantity ?? 1;
-                const itemName = item.item_name || 'Item';
-                const totalPriceNum = Number(item.total_price ?? ((item.unit_price ?? 0) * qty));
-                const formattedPrice = isNaN(totalPriceNum) ? '0.00' : totalPriceNum.toFixed(2);
+              {targetOrders.flatMap((ord) =>
+                (ord.items || []).map((item) => {
+                  const qty = item.quantity ?? 1;
+                  const itemName = item.item_name || 'Item';
+                  const totalPriceNum = Number(
+                    item.total_price ?? (item.unit_price ?? 0) * qty
+                  );
+                  const formattedPrice = isNaN(totalPriceNum)
+                    ? '0.00'
+                    : totalPriceNum.toFixed(2);
 
-                return (
-                  <div key={item.id} className="py-1.5 space-y-0.5">
-                    <div className="flex justify-between items-start">
-                      <span className="font-black pr-2">
-                        {qty} × {itemName}
-                      </span>
-                      <span className="font-bold flex-shrink-0">
-                        {currencySymbol}{formattedPrice}
-                      </span>
+                  return (
+                    <div key={`${ord.id}-${item.id}`} className="py-1.5 space-y-0.5">
+                      <div className="flex justify-between items-start">
+                        <span className="font-black pr-2">
+                          {qty} × {itemName}
+                          {isCombined && (
+                            <span className="font-normal text-[9px] text-gray-600 block">
+                              (Order #{ord.order_number})
+                            </span>
+                          )}
+                        </span>
+                        <span className="font-bold flex-shrink-0">
+                          {currencySymbol}{formattedPrice}
+                        </span>
+                      </div>
+
+                      {item.options && item.options.length > 0 && (
+                        <div className="pl-4 text-[10px] text-gray-700">
+                          {item.options.map((opt) => (
+                            <div key={opt.id}>
+                              + {opt.option_name}: {opt.option_value_name}
+                              {Number(opt.price_modifier) > 0 &&
+                                ` (+${currencySymbol}${Number(opt.price_modifier).toFixed(2)})`}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {item.special_instructions && (
+                        <div className="pl-4 text-[10px] italic">
+                          Note: {item.special_instructions}
+                        </div>
+                      )}
                     </div>
-
-                    {item.options && item.options.length > 0 && (
-                      <div className="pl-4 text-[10px] text-gray-700">
-                        {item.options.map((opt) => (
-                          <div key={opt.id}>
-                            + {opt.option_name}: {opt.option_value_name}
-                            {Number(opt.price_modifier) > 0 &&
-                              ` (+${currencySymbol}${Number(opt.price_modifier).toFixed(2)})`}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {item.special_instructions && (
-                      <div className="pl-4 text-[10px] italic">
-                        Note: {item.special_instructions}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
 
             <div className="text-center font-bold tracking-widest my-2 uppercase text-[11px]">
@@ -189,7 +248,7 @@ export default function ThermalReceiptModal({
               </div>
 
               <div className="flex justify-between">
-                <span>GST Tax ({order.cafe?.tax_rate || 5}%):</span>
+                <span>GST Tax ({primaryOrder.cafe?.tax_rate || 5}%):</span>
                 <span className="font-bold">
                   {currencySymbol}{isNaN(taxNum) ? '0.00' : taxNum.toFixed(2)}
                 </span>
@@ -211,10 +270,16 @@ export default function ThermalReceiptModal({
               </div>
             </div>
 
-            {/* Special Instructions Note */}
-            {order.special_instructions && (
-              <div className="my-2 p-2 border border-black rounded text-[10px] font-bold">
-                ORDER NOTE: {order.special_instructions}
+            {/* Special Instructions Notes */}
+            {targetOrders.some((o) => o.special_instructions) && (
+              <div className="my-2 p-2 border border-black rounded text-[10px] font-bold space-y-1">
+                {targetOrders
+                  .filter((o) => o.special_instructions)
+                  .map((o) => (
+                    <div key={o.id}>
+                      ORDER #{o.order_number} NOTE: {o.special_instructions}
+                    </div>
+                  ))}
               </div>
             )}
 
@@ -243,7 +308,7 @@ export default function ThermalReceiptModal({
             className="px-6 py-2.5 rounded-xl bg-[#1A120E] text-[#D4B896] font-black text-xs hover:bg-[#2C1A14] transition-colors cursor-pointer flex items-center gap-2 shadow-md"
           >
             <Printer className="w-4 h-4 text-[#D4B896]" />
-            <span>Print Bill (B&W Thermal)</span>
+            <span>Print {isCombined ? 'Combined ' : ''}Bill (B&W Thermal)</span>
           </button>
         </div>
       </div>
