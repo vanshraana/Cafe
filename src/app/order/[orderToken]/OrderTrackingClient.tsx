@@ -216,26 +216,38 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
   const reviewTargetUrl = cafe?.google_review_url || 'https://stamployal.com/review';
   const cafeFirstName = cafe?.name ? cafe.name.split(' ')[0] : 'Oreos';
 
-  const getStatusIndex = (status: OrderStatus) => {
-    switch (status) {
-      case 'PENDING':
-        return 0;
-      case 'CONFIRMED':
-        return 1;
-      case 'PREPARING':
-        return 2;
-      case 'READY':
-        return 3;
-      case 'SERVED':
-        return 4;
-      case 'CANCELLED':
-        return -1;
-      default:
-        return 0;
+  // Explicit helper to calculate exact step state: COMPLETED, ACTIVE, or MUTED
+  const getStepState = (stepIdx: number, status: OrderStatus) => {
+    if (status === 'CANCELLED') return 'MUTED';
+    if (status === 'SERVED') return 'COMPLETED';
+
+    if (status === 'PENDING') {
+      if (stepIdx === 0) return 'COMPLETED';
+      if (stepIdx === 1) return 'ACTIVE';
+      return 'MUTED';
     }
+
+    if (status === 'CONFIRMED') {
+      if (stepIdx <= 1) return 'COMPLETED';
+      if (stepIdx === 2) return 'ACTIVE';
+      return 'MUTED';
+    }
+
+    if (status === 'PREPARING') {
+      if (stepIdx <= 1) return 'COMPLETED'; // Placed & Confirmed are checked green!
+      if (stepIdx === 2) return 'ACTIVE';    // Preparing is currently IN PROGRESS (pulsing)!
+      return 'MUTED';
+    }
+
+    if (status === 'READY') {
+      if (stepIdx <= 2) return 'COMPLETED'; // Placed, Confirmed & Preparing are checked green!
+      if (stepIdx === 3) return 'ACTIVE';    // Ready to Serve is currently active (pulsing)!
+      return 'MUTED';
+    }
+
+    return 'MUTED';
   };
 
-  const currentIndex = getStatusIndex(order.status);
   const isCancelled = order.status === 'CANCELLED';
 
   return (
@@ -357,8 +369,9 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
 
             <div className="space-y-6 relative before:absolute before:left-3.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E6DEC6]/60">
               {STATUS_STEPS.map((step, idx) => {
-                const isCompleted = currentIndex >= idx;
-                const isUpcoming = !isCancelled && order.status !== 'SERVED' && idx === currentIndex + 1;
+                const stepState = getStepState(idx, order.status);
+                const isCompleted = stepState === 'COMPLETED';
+                const isActive = stepState === 'ACTIVE';
 
                 return (
                   <div key={step.status} className="flex items-start gap-4 relative z-10">
@@ -366,7 +379,7 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
                       className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                         isCompleted
                           ? 'bg-emerald-600 text-white shadow-xs'
-                          : isUpcoming
+                          : isActive
                           ? 'bg-[#2C1A14] text-[#D4B896] ring-4 ring-[#2C1A14]/20 shadow-sm animate-pulse'
                           : 'bg-white border-2 border-[#E6DEC6] text-[#9E8C82]'
                       }`}
@@ -381,7 +394,7 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
                     <div className="flex-1 pt-0.5">
                       <p
                         className={`text-xs font-bold ${
-                          isUpcoming
+                          isActive
                             ? 'text-[#2C1A14] text-sm font-extrabold'
                             : isCompleted
                             ? 'text-[#2C1A14]'
