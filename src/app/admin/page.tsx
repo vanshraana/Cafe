@@ -25,7 +25,7 @@ export default async function AdminDashboardPage() {
 
   const cafeId = profile.cafe_id;
 
-  // Fetch orders for today with full nested relations for thermal billing & recent orders
+  // Fetch orders with full nested relations for thermal billing & recent orders
   const { data: orders } = await supabase
     .from('orders')
     .select(`
@@ -42,12 +42,25 @@ export default async function AdminDashboardPage() {
 
   const safeOrders = orders || [];
   
-  // Calculate today's metrics
-  const todaySales = safeOrders
+  // Calculate today's date boundary (local 00:00:00 start of today)
+  const now = new Date();
+  const startOfTodayTimestamp = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+  // Filter orders created specifically TODAY
+  const todayOrders = safeOrders.filter((o) => {
+    const orderDate = new Date(o.created_at).getTime();
+    return orderDate >= startOfTodayTimestamp;
+  });
+
+  // Calculate Today's Sales (excluding cancelled orders)
+  const todaySales = todayOrders
     .filter((o) => o.status !== 'CANCELLED')
     .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
 
-  const todayOrdersCount = safeOrders.length;
+  // Today's total order count
+  const todayOrdersCount = todayOrders.length;
+
+  // Active operational counts for pending, preparing, and ready kitchen workflow
   const pendingCount = safeOrders.filter((o) => o.status === 'PENDING' || o.status === 'CONFIRMED').length;
   const preparingCount = safeOrders.filter((o) => o.status === 'PREPARING').length;
   const readyCount = safeOrders.filter((o) => o.status === 'READY').length;

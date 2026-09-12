@@ -12,6 +12,10 @@ import {
   ShieldCheck,
   Flame,
   ChefHat,
+  Phone,
+  Navigation,
+  HelpCircle,
+  Coffee,
 } from 'lucide-react';
 
 export default function RootHomePage() {
@@ -37,15 +41,15 @@ export default function RootHomePage() {
             <div className="w-10 h-10 rounded-xl bg-[#0B0A0A] p-1 border border-[#D8C3A5]/40 shadow-xs flex items-center justify-center overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/oreos-logo.png"
-                alt="Oreos Café & Bistro"
+                src="/house-of-oldmates-logo.png"
+                alt="The House of Oldmates Logo"
                 className="w-full h-full object-contain"
               />
             </div>
             <div>
-              <h1 className="text-base font-black text-white tracking-wide leading-none">
-                Oreos Café & Bistro
-              </h1>
+              <div className="text-base font-black text-white tracking-wide leading-none">
+                The House of Oldmates
+              </div>
               <p className="text-[10px] text-[#A89F91] font-semibold mt-0.5">
                 131, Model Town, Sonipat
               </p>
@@ -98,19 +102,34 @@ export default function RootHomePage() {
           </div>
         )}
 
-        {/* Hero Branding */}
+        {/* Hero Branding with Main H1 (Name + Logo) */}
         <div className="text-center space-y-6 max-w-3xl mx-auto pt-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#161413] border border-[#D8C3A5]/30 text-xs font-bold text-[#D8C3A5]">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Sonipat's Premier Gourmet Café & Bistro</span>
+            <span>Sonipat's Premier Gourmet Café & Bistro • Model Town</span>
           </div>
 
-          <h2 className="text-4xl sm:text-6xl font-black text-white tracking-tight leading-tight">
-            Indulge in Extraordinary <span className="text-[#D8C3A5]">Flavors</span>
-          </h2>
+          {/* MAIN H1 WITH LOGO AND NAME */}
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 leading-tight">
+            <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-[#0B0A0A] p-2 border border-[#D8C3A5]/50 shadow-xl flex items-center justify-center overflow-hidden flex-shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/house-of-oldmates-logo.png"
+                alt="The House of Oldmates Logo"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <span className="bg-gradient-to-r from-white via-[#FAF7F2] to-[#D8C3A5] bg-clip-text text-transparent">
+              The House of Oldmates
+            </span>
+          </h1>
+
+          <p className="text-base sm:text-xl font-medium text-[#D8C3A5]">
+            Artisanal Dining & Instant Table QR Ordering in Model Town, Sonipat
+          </p>
 
           <p className="text-sm sm:text-base text-[#A89F91] max-w-2xl mx-auto leading-relaxed">
-            Welcome to Oreos Café & Bistro. Explore our digital menu preview, and scan your table QR code to place instant orders directly to the kitchen.
+            Welcome to <strong className="text-white">The House of Oldmates</strong>. Indulge in handcrafted coffees, wood-fired pizzas, gourmet pastas, mocktails & decadent desserts. Scan your table QR code to place instant orders directly to our kitchen.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -123,15 +142,13 @@ export default function RootHomePage() {
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
 
-            {activeOrderToken && (
-              <Link
-                href={`/order/${activeOrderToken}`}
-                className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#161413] border border-[#2A2624] hover:border-[#D8C3A5]/50 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"
-              >
-                <Search className="w-4 h-4 text-[#D8C3A5]" />
-                <span>Track Existing Order</span>
-              </Link>
-            )}
+            <a
+              href="tel:+919817895700"
+              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#161413] border border-[#2A2624] hover:border-[#D8C3A5]/50 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"
+            >
+              <Phone className="w-4 h-4 text-[#D8C3A5]" />
+              <span>Call +91 9817895700</span>
+            </a>
           </div>
         </div>
 
@@ -141,9 +158,9 @@ export default function RootHomePage() {
             <div className="w-12 h-12 rounded-2xl bg-[#2A2624] text-[#D8C3A5] flex items-center justify-center">
               <ChefHat className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-white">Artisanal Menu</h3>
+            <h2 className="text-lg font-bold text-white">Artisanal Menu</h2>
             <p className="text-xs text-[#A89F91] leading-relaxed">
-              Handcrafted coffee, gourmet pastas, wood-fired pizzas, mocktails & decadent desserts crafted fresh daily.
+              Handcrafted coffee, gourmet pastas, wood-fired pizzas, mocktails & decadent desserts prepared fresh daily in Model Town, Sonipat.
             </p>
           </div>
 
@@ -151,9 +168,9 @@ export default function RootHomePage() {
             <div className="w-12 h-12 rounded-2xl bg-[#2A2624] text-[#D8C3A5] flex items-center justify-center">
               <Sparkles className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-white">Instant Table Ordering</h3>
+            <h2 className="text-lg font-bold text-white">Instant Table Ordering</h2>
             <p className="text-xs text-[#A89F91] leading-relaxed">
-              Scan your table QR code to order seamlessly without waiting for a waiter. Customize your dishes with 1-tap.
+              Scan your table QR code to order seamlessly without waiting for a waiter. Customize your dishes with 1-tap simplicity.
             </p>
           </div>
 
@@ -161,40 +178,108 @@ export default function RootHomePage() {
             <div className="w-12 h-12 rounded-2xl bg-[#2A2624] text-[#D8C3A5] flex items-center justify-center">
               <Clock className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-white">Live Kitchen Tracking</h3>
+            <h2 className="text-lg font-bold text-white">Live Kitchen Tracking</h2>
             <p className="text-xs text-[#A89F91] leading-relaxed">
-              Track your food preparation step-by-step from confirmed to ready-to-serve with realtime sound notifications.
+              Track your food preparation step-by-step from confirmed to ready-to-serve with real-time status updates.
             </p>
           </div>
         </div>
 
         {/* Café Info & Location Card */}
         <div className="bg-[#161413] border border-[#2A2624] rounded-3xl p-6 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between border-b border-[#2A2624] pb-4">
-            <h3 className="text-lg font-black text-white flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#D8C3A5]" />
-              <span>Visit Oreos Café & Bistro</span>
-            </h3>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-[#2A2624] pb-4 gap-3">
+            <div>
+              <h2 className="text-lg font-black text-white flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-[#D8C3A5]" />
+                <span>Visit The House of Oldmates</span>
+              </h2>
+              <p className="text-xs text-[#A89F91] mt-0.5">Model Town, Sonipat, Haryana 131001</p>
+            </div>
             <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              Open Now
+              Open Daily: 11:00 AM – 11:00 PM
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs text-[#A89F91]">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <span className="font-extrabold text-white block text-sm">Location Address</span>
               <p>131, Model Town, Sonipat, Haryana 131001</p>
+              <a
+                href="https://maps.google.com/?q=The+House+of+Oldmates+Model+Town+Sonipat"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[#D8C3A5] font-bold hover:underline pt-1"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>Get Directions on Google Maps</span>
+              </a>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <span className="font-extrabold text-white block text-sm">Opening Hours</span>
               <p>Monday – Sunday: 11:00 AM – 11:00 PM</p>
+              <p className="text-emerald-400 font-semibold">Kitchen closes at 10:30 PM</p>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <span className="font-extrabold text-white block text-sm">Reservations & Info</span>
-              <p>Phone: +91 9817895700</p>
-              <p>Website: oreos.in</p>
+              <p>Phone: <a href="tel:+919817895700" className="hover:text-white underline">+91 9817895700</a></p>
+              <p>Website: <a href="https://thehouseofoldmates.in" className="hover:text-white underline">thehouseofoldmates.in</a></p>
+            </div>
+          </div>
+        </div>
+
+        {/* Local Q&A / FAQ Section for GEO & SXO */}
+        <div className="bg-[#161413] border border-[#2A2624] rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="border-b border-[#2A2624] pb-4">
+            <h2 className="text-lg font-black text-white flex items-center gap-2">
+              <HelpCircle className="w-5 h-5 text-[#D8C3A5]" />
+              <span>Frequently Asked Questions — The House of Oldmates Sonipat</span>
+            </h2>
+            <p className="text-xs text-[#A89F91] mt-1">
+              Everything you need to know about dining with us in Model Town, Sonipat.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+            <div className="space-y-2 p-4 bg-[#0B0A0A] rounded-2xl border border-[#2A2624]">
+              <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[#D8C3A5]" />
+                Where is The House of Oldmates located in Sonipat?
+              </h3>
+              <p className="text-[#A89F91] leading-relaxed">
+                The House of Oldmates is located at 131, Model Town, Sonipat, Haryana 131001. It is easily accessible from Model Town Main Market with ample parking nearby.
+              </p>
+            </div>
+
+            <div className="space-y-2 p-4 bg-[#0B0A0A] rounded-2xl border border-[#2A2624]">
+              <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#D8C3A5]" />
+                What are the operating hours of The House of Oldmates?
+              </h3>
+              <p className="text-[#A89F91] leading-relaxed">
+                We are open 7 days a week from 11:00 AM to 11:00 PM IST. Last food orders are accepted until 10:30 PM.
+              </p>
+            </div>
+
+            <div className="space-y-2 p-4 bg-[#0B0A0A] rounded-2xl border border-[#2A2624]">
+              <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#D8C3A5]" />
+                How does table QR ordering work at The House of Oldmates?
+              </h3>
+              <p className="text-[#A89F91] leading-relaxed">
+                Simply scan the QR code placed on your dining table using your smartphone camera. You can browse our full digital menu, customize items, and place instant orders directly to the kitchen.
+              </p>
+            </div>
+
+            <div className="space-y-2 p-4 bg-[#0B0A0A] rounded-2xl border border-[#2A2624]">
+              <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                <Coffee className="w-4 h-4 text-[#D8C3A5]" />
+                What food and drinks are served at The House of Oldmates?
+              </h3>
+              <p className="text-[#A89F91] leading-relaxed">
+                We specialize in artisanal espresso coffees, cold brews, wood-fired pizzas, gourmet creamy pastas, mocktails, burgers, wraps, and specialty desserts.
+              </p>
             </div>
           </div>
         </div>
@@ -205,8 +290,12 @@ export default function RootHomePage() {
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/oreos-logo.png" alt="Oreos Logo" className="w-5 h-5 object-contain" />
-            <span className="font-bold text-white">Oreos Café & Bistro</span>
+            <img
+              src="/house-of-oldmates-logo.png"
+              alt="The House of Oldmates Logo"
+              className="w-5 h-5 object-contain"
+            />
+            <span className="font-bold text-white">The House of Oldmates</span>
             <span>• 131, Model Town, Sonipat</span>
           </div>
 

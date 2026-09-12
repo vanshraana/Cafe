@@ -21,6 +21,8 @@ import {
   Eye,
   Crop,
   Sliders,
+  Trash2,
+  AlertTriangle,
 } from 'lucide-react';
 
 interface MenuManagementClientProps {
@@ -63,7 +65,41 @@ export default function MenuManagementClient({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Delete modal state
+  const [deletingItem, setDeletingItem] = useState<MenuItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const currencySymbol = profile.cafe?.currency_symbol || '₹';
+
+  const handleConfirmDelete = async () => {
+    if (!deletingItem) return;
+    setIsDeleting(true);
+
+    try {
+      const res = await fetch('/api/admin/menu-items/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: deletingItem.id }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to delete item');
+      }
+
+      setItems((prev) => prev.filter((i) => i.id !== deletingItem.id));
+      if (editingItem?.id === deletingItem.id) {
+        setIsModalOpen(false);
+        setEditingItem(null);
+      }
+      setDeletingItem(null);
+    } catch (err: unknown) {
+      console.error(err);
+      alert(err instanceof Error ? err.message : 'Failed to delete item');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const openCreateModal = () => {
     setEditingItem(null);
@@ -238,19 +274,19 @@ export default function MenuManagementClient({
   });
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex">
+    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex flex-col lg:flex-row">
       <AdminSidebar
         cafeName={profile.cafe?.name}
         userRole={profile.role}
         userName={profile.full_name || undefined}
       />
 
-      <main className="flex-1 p-8 space-y-6 overflow-y-auto">
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 pt-20 lg:pt-8 overflow-y-auto w-full min-w-0">
         {/* Top Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black text-[#2C221E] flex items-center gap-2">
-              <UtensilsCrossed className="w-6 h-6 text-[#4A2E19]" />
+            <h1 className="text-xl sm:text-2xl font-black text-[#2C221E] flex items-center gap-2">
+              <UtensilsCrossed className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A2E19]" />
               <span>Menu Items Management</span>
             </h1>
             <p className="text-xs text-[#6E5D53] mt-1">
@@ -260,7 +296,7 @@ export default function MenuManagementClient({
 
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4A2E19] text-[#FDFBF7] font-extrabold text-xs shadow-xs hover:bg-[#382212] transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#4A2E19] text-[#FDFBF7] font-extrabold text-xs shadow-xs hover:bg-[#382212] transition-all cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             <span>Add Menu Item</span>
@@ -280,7 +316,7 @@ export default function MenuManagementClient({
             />
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto no-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto no-scrollbar pb-1 sm:pb-0">
             <button
               onClick={() => setSelectedCategoryFilter(null)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer ${
@@ -309,7 +345,8 @@ export default function MenuManagementClient({
 
         {/* Menu Items Table */}
         <div className="bg-white rounded-2xl border border-[#E6DEC6] shadow-2xs overflow-hidden">
-          <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto min-w-full">
+            <table className="w-full text-left text-xs min-w-[700px]">
             <thead className="bg-[#FAF8F5] border-b border-[#E6DEC6] text-[#6E5D53] font-extrabold uppercase tracking-wider">
               <tr>
                 <th className="p-4 w-16">Image</th>
@@ -385,18 +422,28 @@ export default function MenuManagementClient({
                     </button>
                   </td>
                   <td className="p-4 text-right">
-                    <button
-                      onClick={() => openEditModal(item)}
-                      className="p-2 rounded-lg bg-[#FAF8F5] border border-[#E6DEC6] text-[#4A2E19] hover:bg-[#E6DEC6]/50 transition-all cursor-pointer"
-                      title="Edit Item"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        onClick={() => openEditModal(item)}
+                        className="p-2 rounded-lg bg-[#FAF8F5] border border-[#E6DEC6] text-[#4A2E19] hover:bg-[#E6DEC6]/50 transition-all cursor-pointer"
+                        title="Edit Item"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => setDeletingItem(item)}
+                        className="p-2 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 transition-all cursor-pointer"
+                        title="Delete Item Permanently"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </main>
 
@@ -688,24 +735,86 @@ export default function MenuManagementClient({
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#E6DEC6] flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-[#E6DEC6] font-bold text-xs hover:bg-[#FAF8F5]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading || uploadingImage}
-                  className="px-5 py-2.5 rounded-xl bg-[#4A2E19] text-white font-extrabold text-xs shadow-xs hover:bg-[#382212] flex items-center gap-2"
-                >
-                  {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Save Menu Item</span>
-                </button>
+              <div className="pt-3 border-t border-[#E6DEC6] flex items-center justify-between">
+                {editingItem ? (
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(editingItem)}
+                    className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 font-extrabold text-xs flex items-center gap-1.5 cursor-pointer transition-all"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Item</span>
+                  </button>
+                ) : <div />}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="px-4 py-2.5 rounded-xl border border-[#E6DEC6] font-bold text-xs hover:bg-[#FAF8F5] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading || uploadingImage}
+                    className="px-5 py-2.5 rounded-xl bg-[#4A2E19] text-white font-extrabold text-xs shadow-xs hover:bg-[#382212] flex items-center gap-2 cursor-pointer"
+                  >
+                    {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Save Menu Item</span>
+                  </button>
+                </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Item Confirmation Modal */}
+      {deletingItem && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-3xl border border-[#E6DEC6] shadow-2xl p-6 space-y-4 text-center">
+            <div className="w-12 h-12 rounded-full bg-red-100 border border-red-200 flex items-center justify-center text-red-600 mx-auto">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+
+            <div>
+              <h3 className="text-lg font-black text-[#2C221E]">
+                Delete Menu Item Permanently?
+              </h3>
+              <p className="text-xs text-[#6E5D53] mt-1.5 leading-relaxed">
+                Are you sure you want to permanently delete <strong className="text-[#2C221E]">{deletingItem.name}</strong> ({currencySymbol}{Number(deletingItem.price).toFixed(2)}) from the menu? This action cannot be undone.
+              </p>
+            </div>
+
+            <div className="pt-2 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setDeletingItem(null)}
+                disabled={isDeleting}
+                className="w-1/2 py-2.5 px-4 rounded-xl border border-[#E6DEC6] font-extrabold text-xs text-[#6E5D53] hover:bg-[#FAF8F5] transition-all cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={isDeleting}
+                className="w-1/2 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                {isDeleting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4" />
+                    <span>Delete Permanently</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}

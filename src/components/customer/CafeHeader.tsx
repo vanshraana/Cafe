@@ -116,8 +116,8 @@ export default function CafeHeader({
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#000000] p-1 shadow-md flex-shrink-0 border border-[#D8C3A5]/40 flex items-center justify-center overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/oreos-logo.png"
-                  alt="Oreos Café & Bistro"
+                  src="/house-of-oldmates-logo.png"
+                  alt="The House of Oldmates"
                   className="w-full h-full object-contain"
                 />
               </div>

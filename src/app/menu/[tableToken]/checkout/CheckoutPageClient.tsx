@@ -154,7 +154,7 @@ export default function CheckoutPageClient({ tableToken }: CheckoutPageClientPro
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#000000] p-1 border border-[#D8C3A5]/40 flex items-center justify-center font-bold overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/oreos-logo.png" alt="Oreos" className="w-full h-full object-contain" />
+                <img src="/house-of-oldmates-logo.png" alt="The House of Oldmates" className="w-full h-full object-contain" />
               </div>
               <div>
                 <p className="text-xs font-black text-white">

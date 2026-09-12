@@ -55,28 +55,23 @@ function LoginForm() {
     }
   };
 
-  const fillDemo = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword('Password123!');
-  };
-
   return (
     <div className="min-h-screen bg-[#FAF7F2] flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-[#2C1A14]">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        {/* Oreos Café & Bistro Official Logo */}
+        {/* Official Logo */}
         <div className="inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-[#1A120E] p-2 shadow-xl border border-[#D4B896]/50 mb-4 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/oreos-logo.png"
-            alt="Oreos Café & Bistro Logo"
+            alt="Logo"
             className="w-full h-full object-contain"
           />
         </div>
         <h2 className="text-3xl font-black text-[#2C1A14] tracking-tight">
-          Oreos Staff Portal
+          Staff Portal
         </h2>
         <p className="mt-1.5 text-xs text-[#6E5D53] font-semibold">
-          Oreos Café & Bistro • 131, Model Town, Sonipat
+          Old Mates • 131, Model Town, Sonipat
         </p>
       </div>
 
@@ -109,7 +104,7 @@ function LoginForm() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@brewandbean.com"
+                  placeholder="name@example.com"
                   className="block w-full pl-11 pr-4 py-3 bg-[#FAF7F2] border border-[#E6DEC6] rounded-xl text-sm text-[#2C1A14] placeholder-[#9E8C82] focus:outline-none focus:ring-2 focus:ring-[#2C1A14] focus:border-transparent transition-all"
                 />
               </div>
@@ -152,42 +147,12 @@ function LoginForm() {
                 </>
               ) : (
                 <>
-                  <span>Sign In to Oreos Portal</span>
+                  <span>Sign In to Staff Portal</span>
                   <ArrowRight className="w-4 h-4 text-[#D4B896]" />
                 </>
               )}
             </button>
           </form>
-
-          {/* Quick Demo Accounts */}
-          <div className="mt-8 pt-6 border-t border-[#E6DEC6]">
-            <p className="text-xs font-bold text-[#6E5D53] text-center mb-3">
-              Demo Credentials (Click to Autofill)
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo('admin@brewandbean.com')}
-                className="px-2 py-2 bg-[#FAF7F2] hover:bg-[#F3EDE2] border border-[#E6DEC6] rounded-lg text-xs font-bold text-[#2C1A14] transition-all text-center"
-              >
-                Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('kitchen@brewandbean.com')}
-                className="px-2 py-2 bg-[#FAF7F2] hover:bg-[#F3EDE2] border border-[#E6DEC6] rounded-lg text-xs font-bold text-[#2C1A14] transition-all text-center"
-              >
-                Kitchen
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('staff@brewandbean.com')}
-                className="px-2 py-2 bg-[#FAF7F2] hover:bg-[#F3EDE2] border border-[#E6DEC6] rounded-lg text-xs font-bold text-[#2C1A14] transition-all text-center"
-              >
-                Staff
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

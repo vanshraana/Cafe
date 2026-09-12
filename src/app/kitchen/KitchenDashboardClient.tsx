@@ -244,22 +244,22 @@ export default function KitchenDashboardClient({
             <div className="w-12 h-12 rounded-2xl bg-[#1A120E] p-1 border border-[#D4B896]/50 shadow-xs flex-shrink-0 flex items-center justify-center overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/oreos-logo.png"
-                alt="Oreos Café & Bistro"
+                src="/house-of-oldmates-logo.png"
+                alt="The House of Oldmates"
                 className="w-full h-full object-contain"
               />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-black text-[#2C1A14]">
-                  {profile.cafe?.name || 'Oreos Café & Bistro'}
+                  {profile.cafe?.name || 'The House of Oldmates'}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-700 text-white uppercase tracking-wider flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-emerald-300 animate-ping" /> Realtime Active
                 </span>
               </div>
               <p className="text-xs text-[#6E5D53] font-semibold">
-                Oreos Kitchen Display Board • {currentTime}
+                Kitchen Display Board • {currentTime}
               </p>
             </div>
           </div>

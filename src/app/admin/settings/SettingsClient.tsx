@@ -61,20 +61,20 @@ export default function SettingsClient({ cafe: initialCafe, profile }: SettingsC
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex">
+    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex flex-col lg:flex-row">
       <AdminSidebar
         cafeName={cafe.name}
         userRole={profile.role}
         userName={profile.full_name || undefined}
       />
 
-      <main className="flex-1 p-8 space-y-6 overflow-y-auto max-w-4xl">
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 pt-20 lg:pt-8 overflow-y-auto w-full max-w-4xl min-w-0">
         {/* Top Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black text-[#2C221E] flex items-center gap-2">
-              <Settings className="w-6 h-6 text-[#4A2E19]" />
-              <span>Café Profile & System Settings</span>
+            <h1 className="text-xl sm:text-2xl font-black text-[#2C221E] flex items-center gap-2">
+              <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A2E19]" />
+              <span>Café Profile & Settings</span>
             </h1>
             <p className="text-xs text-[#6E5D53] mt-1">
               Configure café branding, GST tax rate, Google Review link, and live ordering status
@@ -174,7 +174,7 @@ export default function SettingsClient({ cafe: initialCafe, profile }: SettingsC
                   type="url"
                   value={googleReviewUrl}
                   onChange={(e) => setGoogleReviewUrl(e.target.value)}
-                  placeholder="e.g. https://stamployal.com/review/oreos-cafe or https://g.page/r/.../review"
+                  placeholder="e.g. https://g.page/r/thehouseofoldmates/review or https://stamployal.com/review"
                   className="w-full pl-9 pr-4 py-2.5 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold"
                 />
               </div>

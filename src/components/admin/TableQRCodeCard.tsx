@@ -35,7 +35,7 @@ export default function TableQRCodeCard({ table, cafe, baseUrl }: TableQRCodeCar
     if (!qrDataUrl) return;
     const a = document.createElement('a');
     a.href = qrDataUrl;
-    a.download = `Oreos_Table_${table.table_number}_QR.png`;
+    a.download = `The_House_of_Oldmates_Table_${table.table_number}_QR.png`;
     a.click();
   };
 
@@ -52,12 +52,12 @@ export default function TableQRCodeCard({ table, cafe, baseUrl }: TableQRCodeCar
           <div className="w-14 h-14 rounded-2xl bg-[#1A120E] p-1.5 border border-[#D4B896]/50 shadow-xs mb-2 overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/oreos-logo.png"
-              alt="Oreos Café & Bistro"
+              src="/house-of-oldmates-logo.png"
+              alt="The House of Oldmates"
               className="w-full h-full object-contain"
             />
           </div>
-          <h2 className="text-xl font-black text-[#2C1A14] tracking-tight">{cafe.name || 'Oreos Café & Bistro'}</h2>
+          <h2 className="text-xl font-black text-[#2C1A14] tracking-tight">{cafe.name || 'The House of Oldmates'}</h2>
           <p className="text-[11px] font-bold text-[#6E5D53]">131, Model Town, Sonipat • Digital Table Menu</p>
         </div>
 

@@ -27,7 +27,7 @@ export default function ThermalReceiptModal({
   const isCombined = targetOrders.length > 1;
   const primaryOrder = targetOrders[0];
 
-  const cafeName = primaryOrder.cafe?.name || 'Oreos Café & Bistro';
+  const cafeName = primaryOrder.cafe?.name || 'The House of Oldmates';
   const cafeAddress = primaryOrder.cafe?.address || '131, Model Town, Sonipat';
   const cafePhone = primaryOrder.cafe?.phone || '+91 9817895700';
   const currencySymbol = primaryOrder.cafe?.currency_symbol || '₹';
@@ -116,8 +116,8 @@ export default function ThermalReceiptModal({
               <div className="w-12 h-12 mx-auto mb-1 bg-black p-1 rounded-xl flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/oreos-logo.png"
-                  alt="Oreos Logo"
+                  src="/house-of-oldmates-logo.png"
+                  alt="The House of Oldmates Logo"
                   className="w-full h-full object-contain filter invert"
                 />
               </div>
@@ -286,10 +286,10 @@ export default function ThermalReceiptModal({
             {/* Footer */}
             <div className="text-center space-y-1 mt-4 pt-2 border-t border-black text-[10px]">
               <p className="font-bold uppercase tracking-wider">
-                Thank you for visiting Oreos!
+                Thank you for visiting The House of Oldmates!
               </p>
               <p>Please visit us again soon</p>
-              <p className="text-[9px] pt-1">*** Powered by Oreos QR System ***</p>
+              <p className="text-[9px] pt-1">*** Powered by Table QR System ***</p>
             </div>
           </div>
         </div>

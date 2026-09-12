@@ -214,7 +214,7 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
   const table = order.table;
   const currencySymbol = cafe?.currency_symbol || '₹';
   const reviewTargetUrl = cafe?.google_review_url || 'https://stamployal.com/review';
-  const cafeFirstName = cafe?.name ? cafe.name.split(' ')[0] : 'Oreos';
+  const cafeFirstName = cafe?.name ? cafe.name.split(' ')[0] : 'The House of Oldmates';
 
   // Explicit helper to calculate exact step state: COMPLETED, ACTIVE, or MUTED
   const getStepState = (stepIdx: number, status: OrderStatus) => {
@@ -267,13 +267,13 @@ export default function OrderTrackingClient({ initialOrder }: OrderTrackingClien
             <div className="w-9 h-9 rounded-xl bg-[#1A120E] p-1 border border-[#D4B896]/50 shadow-xs flex-shrink-0 flex items-center justify-center overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/oreos-logo.png"
-                alt="Oreos Café & Bistro"
+                src="/house-of-oldmates-logo.png"
+                alt="The House of Oldmates"
                 className="w-full h-full object-contain"
               />
             </div>
             <div>
-              <h1 className="text-sm font-black text-[#2C1A14]">{cafe?.name || 'Oreos Café & Bistro'}</h1>
+              <h1 className="text-sm font-black text-[#2C1A14]">{cafe?.name || 'The House of Oldmates'}</h1>
               <p className="text-[10px] text-[#6E5D53] font-semibold">Table {table?.table_number}</p>
             </div>
           </div>

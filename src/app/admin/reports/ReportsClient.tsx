@@ -170,20 +170,20 @@ export default function ReportsClient({
   }, [filteredOrders]);
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex">
+    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex flex-col lg:flex-row">
       <AdminSidebar
         cafeName={profile.cafe?.name}
         userRole={profile.role}
         userName={profile.full_name || undefined}
       />
 
-      <main className="flex-1 p-8 space-y-6 overflow-y-auto">
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 pt-20 lg:pt-8 overflow-y-auto w-full min-w-0">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black text-[#2C221E] flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-[#4A2E19]" />
-              <span>Sales Reports & Performance Analytics</span>
+            <h1 className="text-xl sm:text-2xl font-black text-[#2C221E] flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A2E19]" />
+              <span>Sales Reports & Analytics</span>
             </h1>
             <p className="text-xs text-[#6E5D53] mt-1">
               Data-driven insights for café revenue, top menu items, and peak hours
@@ -191,12 +191,12 @@ export default function ReportsClient({
           </div>
 
           {/* Time Range Selector Tabs */}
-          <div className="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-[#E6DEC6] shadow-2xs">
+          <div className="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-[#E6DEC6] shadow-2xs overflow-x-auto no-scrollbar w-full sm:w-auto self-start sm:self-auto">
             {(['TODAY', '7DAYS', '30DAYS', 'ALL'] as const).map((range) => (
               <button
                 key={range}
                 onClick={() => setTimeRange(range)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                className={`px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                   timeRange === range
                     ? 'bg-[#4A2E19] text-[#D4B896] shadow-xs'
                     : 'text-[#6E5D53] hover:bg-[#FAF8F5]'
@@ -215,8 +215,8 @@ export default function ReportsClient({
         </div>
 
         {/* Primary KPIs Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="bg-white p-6 rounded-2xl border border-[#E6DEC6] shadow-2xs space-y-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E6DEC6] shadow-2xs space-y-2">
             <div className="flex items-center justify-between text-[#6E5D53]">
               <span className="text-xs font-extrabold uppercase">Total Sales Revenue</span>
               <div className="p-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">

@@ -149,19 +149,19 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
     .reduce((sum, p) => sum + Number(p.amount), 0);
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex">
+    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex flex-col lg:flex-row">
       <AdminSidebar
         cafeName={profile.cafe?.name}
         userRole={profile.role}
         userName={profile.full_name || undefined}
       />
 
-      <main className="flex-1 p-8 space-y-6 overflow-y-auto relative">
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 pt-20 lg:pt-8 overflow-y-auto relative w-full min-w-0">
         {/* Top Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black text-[#2C221E] flex items-center gap-2">
-              <CreditCard className="w-6 h-6 text-[#4A2E19]" />
+            <h1 className="text-xl sm:text-2xl font-black text-[#2C221E] flex items-center gap-2">
+              <CreditCard className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A2E19]" />
               <span>Payments & Financial Ledger</span>
             </h1>
             <p className="text-xs text-[#6E5D53] mt-1">
@@ -171,24 +171,24 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
         </div>
 
         {/* Metrics Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
           <div className="bg-white p-5 rounded-2xl border border-[#E6DEC6] shadow-2xs space-y-2">
             <p className="text-xs font-extrabold uppercase text-[#6E5D53]">Total Paid Revenue</p>
-            <p className="text-3xl font-black text-emerald-700">
+            <p className="text-2xl sm:text-3xl font-black text-emerald-700">
               {currencySymbol}{totalPaidRevenue.toFixed(2)}
             </p>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-[#E6DEC6] shadow-2xs space-y-2">
             <p className="text-xs font-extrabold uppercase text-[#6E5D53]">Pending Payments</p>
-            <p className="text-3xl font-black text-amber-600">
+            <p className="text-2xl sm:text-3xl font-black text-amber-600">
               {currencySymbol}{totalPendingAmount.toFixed(2)}
             </p>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-[#E6DEC6] shadow-2xs space-y-2">
             <p className="text-xs font-extrabold uppercase text-[#6E5D53]">Total Transactions</p>
-            <p className="text-3xl font-black text-[#2C221E]">{payments.length}</p>
+            <p className="text-2xl sm:text-3xl font-black text-[#2C221E]">{payments.length}</p>
           </div>
         </div>
 
@@ -200,51 +200,47 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search order #, table..."
+              placeholder="Search receipt # or table..."
               className="w-full pl-9 pr-4 py-2 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#4A2E19]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            {/* Table Filter */}
-            <div className="flex items-center gap-1 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl px-2 py-1">
-              <Filter className="w-3.5 h-3.5 text-[#6E5D53]" />
-              <select
-                value={tableFilter}
-                onChange={(e) => setTableFilter(e.target.value)}
-                className="bg-transparent text-xs font-bold text-[#2C221E] focus:outline-none py-1"
-              >
-                <option value="ALL">All Tables</option>
-                {uniqueTables.map((t) => (
-                  <option key={t} value={t}>
-                    Table {t}
-                  </option>
-                ))}
-              </select>
-            </div>
-
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             {/* Status Filter */}
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="p-2 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold focus:outline-none"
+              className="px-3 py-2 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold text-[#2C221E] focus:outline-none focus:ring-2 focus:ring-[#4A2E19] flex-1 sm:flex-none"
             >
               <option value="ALL">All Statuses</option>
-              <option value="PAID">Paid</option>
-              <option value="PENDING">Pending</option>
-              <option value="FAILED">Failed</option>
-              <option value="REFUNDED">Refunded</option>
+              <option value="PAID">Paid Only</option>
+              <option value="PENDING">Pending Only</option>
             </select>
 
             {/* Method Filter */}
             <select
               value={methodFilter}
               onChange={(e) => setMethodFilter(e.target.value)}
-              className="p-2 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold focus:outline-none"
+              className="px-3 py-2 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold text-[#2C221E] focus:outline-none focus:ring-2 focus:ring-[#4A2E19] flex-1 sm:flex-none"
             >
               <option value="ALL">All Methods</option>
-              <option value="CASH">Counter / Cash</option>
-              <option value="ONLINE">Online / Digital</option>
+              <option value="CASH">Cash</option>
+              <option value="UPI">UPI / Online</option>
+              <option value="CARD">Card</option>
+            </select>
+
+            {/* Table Filter */}
+            <select
+              value={tableFilter}
+              onChange={(e) => setTableFilter(e.target.value)}
+              className="px-3 py-2 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold text-[#2C221E] focus:outline-none focus:ring-2 focus:ring-[#4A2E19] flex-1 sm:flex-none"
+            >
+              <option value="ALL">All Tables</option>
+              {uniqueTables.map((tn) => (
+                <option key={tn} value={tn}>
+                  Table {tn}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -300,7 +296,8 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
 
         {/* Payments Ledger Table */}
         <div className="bg-white rounded-2xl border border-[#E6DEC6] shadow-2xs overflow-hidden">
-          <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto min-w-full">
+            <table className="w-full text-left text-xs min-w-[800px]">
             <thead className="bg-[#FAF8F5] border-b border-[#E6DEC6] text-[#6E5D53] font-extrabold uppercase tracking-wider">
               <tr>
                 <th className="p-4 w-10">
@@ -415,6 +412,7 @@ export default function PaymentsClient({ initialPayments, profile }: PaymentsCli
               })}
             </tbody>
           </table>
+          </div>
         </div>
       </main>
 

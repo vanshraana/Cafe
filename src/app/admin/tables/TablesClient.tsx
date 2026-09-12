@@ -96,19 +96,19 @@ export default function TablesClient({ initialTables, profile }: TablesClientPro
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex">
+    <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] flex flex-col lg:flex-row">
       <AdminSidebar
         cafeName={profile.cafe?.name}
         userRole={profile.role}
         userName={profile.full_name || undefined}
       />
 
-      <main className="flex-1 p-8 space-y-6 overflow-y-auto">
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 pt-20 lg:pt-8 overflow-y-auto w-full min-w-0">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black text-[#2C221E] flex items-center gap-2">
-              <QrCode className="w-6 h-6 text-[#4A2E19]" />
+            <h1 className="text-xl sm:text-2xl font-black text-[#2C221E] flex items-center gap-2">
+              <QrCode className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A2E19]" />
               <span>Tables & QR Code Generator</span>
             </h1>
             <p className="text-xs text-[#6E5D53] mt-1">
@@ -116,28 +116,28 @@ export default function TablesClient({ initialTables, profile }: TablesClientPro
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
             <Link
               href="/admin/tables/print"
               target="_blank"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E6DEC6] text-[#4A2E19] font-extrabold text-xs shadow-xs hover:bg-[#E6DEC6]/40 transition-all"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E6DEC6] text-[#4A2E19] font-extrabold text-xs shadow-xs hover:bg-[#E6DEC6]/40 transition-all"
             >
               <Printer className="w-4 h-4" />
-              <span>Print All Table Cards</span>
+              <span>Print All Cards</span>
             </Link>
 
             <button
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4A2E19] text-[#FDFBF7] font-extrabold text-xs shadow-xs hover:bg-[#382212] transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#4A2E19] text-[#FDFBF7] font-extrabold text-xs shadow-xs hover:bg-[#382212] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Add New Table</span>
+              <span>Add Table</span>
             </button>
           </div>
         </div>
 
         {/* Table Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {tables.map((t) => (
             <div
               key={t.id}
