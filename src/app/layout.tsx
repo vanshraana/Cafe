@@ -86,7 +86,7 @@ const jsonLdSchema = {
   image: `${siteUrl}/house-of-oldmates-logo.png`,
   logo: `${siteUrl}/house-of-oldmates-logo.png`,
   url: siteUrl,
-  telephone: "+919817895700",
+  telephone: "+918199988868",
   priceRange: "₹₹",
   servesCuisine: ["Cafe", "Italian", "Continental", "Coffee", "Desserts", "Fast Food"],
   address: {

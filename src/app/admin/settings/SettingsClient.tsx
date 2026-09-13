@@ -145,7 +145,7 @@ export default function SettingsClient({ cafe: initialCafe, profile }: SettingsC
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="e.g. +91 9817895700"
+                  placeholder="e.g. +91 81999 88868"
                   className="w-full pl-9 pr-4 py-2.5 bg-[#FAF8F5] border border-[#E6DEC6] rounded-xl text-xs font-bold"
                 />
               </div>

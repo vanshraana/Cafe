@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { createClient } from '@/lib/supabase/client';
 import {
   Utensils,
   MapPin,
@@ -21,6 +22,7 @@ import {
 
 export default function RootHomePage() {
   const [activeOrderToken, setActiveOrderToken] = useState<string | null>(null);
+  const [phone, setPhone] = useState<string>('+91 81999 88868');
 
   useEffect(() => {
     try {
@@ -31,6 +33,24 @@ export default function RootHomePage() {
     } catch (e) {
       console.error(e);
     }
+
+    const fetchCafePhone = async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from('cafes')
+          .select('phone')
+          .limit(1)
+          .single();
+        if (data?.phone) {
+          setPhone(data.phone);
+        }
+      } catch (err) {
+        console.error('Failed to fetch cafe phone:', err);
+      }
+    };
+
+    fetchCafePhone();
   }, []);
 
   return (
@@ -164,11 +184,11 @@ export default function RootHomePage() {
             </a>
 
             <a
-              href="tel:+919817895700"
+              href={`tel:${phone.replace(/\s+/g, '')}`}
               className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#161413] border border-[#2A2624] hover:border-[#D8C3A5]/50 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"
             >
               <Phone className="w-4 h-4 text-[#D8C3A5]" />
-              <span>Call +91 9817895700</span>
+              <span>Call {phone}</span>
             </a>
           </div>
         </div>
@@ -244,7 +264,7 @@ export default function RootHomePage() {
 
             <div className="space-y-1.5">
               <span className="font-extrabold text-white block text-sm">Reservations & Info</span>
-              <p>Phone: <a href="tel:+919817895700" className="hover:text-white underline">+91 9817895700</a></p>
+              <p>Phone: <a href={`tel:${phone.replace(/\s+/g, '')}`} className="hover:text-white underline">{phone}</a></p>
               <p>Website: <a href="https://houseof.oldmates.in" target="_blank" rel="noopener noreferrer" className="hover:text-white underline">houseof.oldmates.in</a></p>
             </div>
           </div>

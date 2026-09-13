@@ -29,7 +29,7 @@ export default function ThermalReceiptModal({
 
   const cafeName = primaryOrder.cafe?.name || 'The House of Oldmates';
   const cafeAddress = primaryOrder.cafe?.address || '131, Model Town, Sonipat';
-  const cafePhone = primaryOrder.cafe?.phone || '+91 9817895700';
+  const cafePhone = primaryOrder.cafe?.phone || '+91 81999 88868';
   const currencySymbol = primaryOrder.cafe?.currency_symbol || '₹';
   const tableNumber =
     targetOrders.find((o) => o.table?.table_number)?.table?.table_number || '??';
