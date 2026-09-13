@@ -16,6 +16,7 @@ import {
   Navigation,
   HelpCircle,
   Coffee,
+  Globe,
 } from 'lucide-react';
 
 export default function RootHomePage() {
@@ -66,6 +67,16 @@ export default function RootHomePage() {
                 <span>Track Active Order</span>
               </Link>
             )}
+
+            <a
+              href="https://houseof.oldmates.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#D8C3A5] hover:text-white bg-[#161413] border border-[#D8C3A5]/40 hover:border-[#D8C3A5] transition-all"
+            >
+              <Globe className="w-3.5 h-3.5 text-[#D8C3A5]" />
+              <span>Visit Website</span>
+            </a>
 
             <Link
               href="/login"
@@ -141,6 +152,16 @@ export default function RootHomePage() {
               <span>Browse Digital Menu</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
+
+            <a
+              href="https://houseof.oldmates.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#161413] border border-[#D8C3A5]/40 hover:border-[#D8C3A5] text-[#D8C3A5] hover:text-white font-bold text-sm transition-all flex items-center justify-center gap-2"
+            >
+              <Globe className="w-4 h-4 text-[#D8C3A5]" />
+              <span>Visit Website</span>
+            </a>
 
             <a
               href="tel:+919817895700"
@@ -224,7 +245,7 @@ export default function RootHomePage() {
             <div className="space-y-1.5">
               <span className="font-extrabold text-white block text-sm">Reservations & Info</span>
               <p>Phone: <a href="tel:+919817895700" className="hover:text-white underline">+91 9817895700</a></p>
-              <p>Website: <a href="https://thehouseofoldmates.in" className="hover:text-white underline">thehouseofoldmates.in</a></p>
+              <p>Website: <a href="https://houseof.oldmates.in" target="_blank" rel="noopener noreferrer" className="hover:text-white underline">houseof.oldmates.in</a></p>
             </div>
           </div>
         </div>
